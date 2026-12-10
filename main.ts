@@ -12,6 +12,20 @@ import { join } from "node:path";
 const LINE =
   "My best guess for 2027: on 12 March, an AI agent running a Coinbase treasury buys $50m of BTC, panics, and dumps it in nine minutes — BTC falls 14%, then closes the year above $220,000 anyway.";
 
+// Gate the line before writing anything: a campaign entry must be exactly one
+// non-empty line of at most 200 characters, and a violation must fail loudly
+// here instead of silently shipping an invalid entry.txt.
+const length = [...LINE].length; // code points, not bytes: the gate is 200 chars
+if (length < 1 || length > 200) {
+  throw new Error(`LINE gate failed: length ${length} chars, must be 1-200`);
+}
+if (LINE.includes("\n") || LINE.includes("\r")) {
+  throw new Error("LINE gate failed: entry must be a single line");
+}
+if (LINE.trim().length === 0) {
+  throw new Error("LINE gate failed: entry must not be blank");
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
